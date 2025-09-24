@@ -52,31 +52,48 @@ export function PopularProductsChart() {
               innerRadius={64}
               strokeWidth={8}
               labelLine={false}
-              label={({
-                cx,
-                cy,
-                midAngle,
-                innerRadius,
-                outerRadius,
-                value,
-                index,
+              label={(props: {
+                cx?: string | number
+                cy?: string | number
+                midAngle?: number
+                innerRadius?: number
+                outerRadius?: number
+                value?: number
+                index?: number
               }) => {
+                const {
+                  cx,
+                  cy,
+                  midAngle,
+                  innerRadius,
+                  outerRadius,
+                  value,
+                  index,
+                } = props
+
                 const RADIAN = Math.PI / 180
-                const radius = 12 + innerRadius + (outerRadius - innerRadius)
-                const x = cx + radius * Math.cos(-midAngle * RADIAN)
-                const y = cy + radius * Math.sin(-midAngle * RADIAN)
+                const radius =
+                  12 +
+                  (innerRadius || 0) +
+                  ((outerRadius || 0) - (innerRadius || 0))
+                const x =
+                  Number(cx || 0) +
+                  radius * Math.cos(-((midAngle || 0) * RADIAN))
+                const y =
+                  Number(cy || 0) +
+                  radius * Math.sin(-((midAngle || 0) * RADIAN))
 
                 return (
                   <text
                     x={x}
                     y={y}
                     className="fill-muted-foreground text-xs"
-                    textAnchor={x > cx ? 'start' : 'end'}
+                    textAnchor={x > Number(cx || 0) ? 'start' : 'end'}
                     dominantBaseline="central"
                   >
-                    {data[index].product.length > 12
-                      ? data[index].product.substring(0, 12).concat('...')
-                      : data[index].product}{' '}
+                    {data[index || 0].product.length > 12
+                      ? data[index || 0].product.substring(0, 12).concat('...')
+                      : data[index || 0].product}{' '}
                     ({value})
                   </text>
                 )
