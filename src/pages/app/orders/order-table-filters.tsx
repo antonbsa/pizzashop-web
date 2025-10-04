@@ -116,7 +116,7 @@ export function OrderTableFilters() {
               name={name}
               disabled={disabled}
             >
-              <SelectTrigger className="h-8 w-[180px] rounded-md border px-2 text-left">
+              <SelectTrigger className="h-8 w-[180px] cursor-pointer rounded-md border px-2 text-left">
                 <SelectValue placeholder="Status do pedido" />
               </SelectTrigger>
               <SelectContent defaultValue="all">
