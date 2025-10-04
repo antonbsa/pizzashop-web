@@ -11,12 +11,14 @@ export interface PaginationProps {
   pageIndex: number
   totalCount: number
   perPage: number
+  onPageChange?: (page: number) => Promise<void> | void
 }
 
 export function Pagination({
   pageIndex,
   totalCount,
   perPage,
+  onPageChange,
 }: PaginationProps) {
   const totalPages = Math.ceil(totalCount / perPage) || 1
 
@@ -31,40 +33,44 @@ export function Pagination({
           Página {pageIndex + 1} de {totalPages}
         </div>
         <div className="flex items-center gap-2">
-          <Button className="size-8 p-0" variant="outline">
+          <Button
+            onClick={() => onPageChange?.(0)}
+            className="size-8 p-0"
+            variant="outline"
+            disabled={pageIndex === 0}
+          >
             <ChevronsLeft className="size-4" />
             <span className="sr-only">Primeira página</span>
           </Button>
-          <Button className="size-8 p-0" variant="outline">
+          <Button
+            onClick={() => onPageChange?.(pageIndex - 1)}
+            className="size-8 p-0"
+            variant="outline"
+            disabled={pageIndex === 0}
+          >
             <ChevronLeft className="size-4" />
             <span className="sr-only">Página anterior</span>
           </Button>
-          <Button className="size-8 p-0" variant="outline">
+          <Button
+            onClick={() => onPageChange?.(pageIndex + 1)}
+            className="size-8 p-0"
+            variant="outline"
+            disabled={totalPages <= pageIndex + 1}
+          >
             <ChevronRight className="size-4" />
             <span className="sr-only">Próxima página</span>
           </Button>
-          <Button className="size-8 p-0" variant="outline">
+          <Button
+            onClick={() => onPageChange?.(totalPages - 1)}
+            className="size-8 p-0"
+            variant="outline"
+            disabled={totalPages <= pageIndex + 1}
+          >
             <ChevronsRight className="size-4" />
             <span className="sr-only">Última página</span>
           </Button>
         </div>
       </div>
-
-      {/* <button
-        onClick={() => onPageChange(pageIndex - 1)}
-        disabled={pageIndex === 1}
-      >
-        Previous
-      </button>
-      <span>
-        Page {pageIndex} of {totalPages}
-      </span>
-      <button
-        onClick={() => onPageChange(pageIndex + 1)}
-        disabled={pageIndex === totalPages}
-      >
-        Next
-      </button> */}
     </div>
   )
 }
