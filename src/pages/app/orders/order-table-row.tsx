@@ -4,7 +4,10 @@ import { ptBR } from 'date-fns/locale'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { useState } from 'react'
 
+import { ApproveOrder } from '@/api/approve-order'
 import { CancelOrder } from '@/api/cancel-order'
+import { DeliverOrder } from '@/api/deliver-order'
+import { DispatchOrder } from '@/api/dispatch-order'
 import type { GetOrdersResponse } from '@/api/get-orders'
 import { OrderStatus } from '@/components/order-status'
 import { Button } from '@/components/ui/button'
@@ -23,32 +26,107 @@ interface OrderTableRowProps {
   }
 }
 
+interface ActionButtonProps {
+  actionFn: (data: { orderId: string }) => Promise<void>
+  orderId: string
+  isDisabled: boolean
+  label: string
+}
+
+function ActionButton({
+  actionFn,
+  orderId,
+  isDisabled,
+  label,
+}: ActionButtonProps) {
+  return (
+    <Button
+      onClick={() => actionFn({ orderId })}
+      disabled={isDisabled}
+      variant="outline"
+      size="sm"
+    >
+      <ArrowRight className="mr-2 size-3" />
+      {label}
+    </Button>
+  )
+}
+
 export function OrderTableRow({ order }: OrderTableRowProps) {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
   const queryClient = useQueryClient()
 
-  const { mutateAsync: cancelOrderFn } = useMutation({
-    mutationFn: CancelOrder,
-    onSuccess: (_, { orderId }) => {
-      const ordersListCache = queryClient.getQueriesData<GetOrdersResponse>({
-        queryKey: ['orders'],
-      })
+  function updateOrderStatusInCache(orderId: string, status: OrderStatus) {
+    const ordersListCache = queryClient.getQueriesData<GetOrdersResponse>({
+      queryKey: ['orders'],
+    })
 
-      ordersListCache.forEach(([cacheKey, cacheData]) => {
-        if (!cacheData) return
+    ordersListCache.forEach(([cacheKey, cacheData]) => {
+      if (!cacheData) return
 
-        queryClient.setQueryData<GetOrdersResponse>(cacheKey, {
-          ...cacheData,
-          orders: cacheData.orders.map((order) => {
-            if (order.orderId === orderId) {
-              return { ...order, status: 'canceled' }
-            }
-            return order
-          }),
-        })
+      queryClient.setQueryData<GetOrdersResponse>(cacheKey, {
+        ...cacheData,
+        orders: cacheData.orders.map((order) => {
+          if (order.orderId === orderId) {
+            return { ...order, status }
+          }
+          return order
+        }),
       })
+    })
+  }
+
+  const { mutateAsync: cancelOrderFn, isPending: isCancelingOrder } =
+    useMutation({
+      mutationFn: CancelOrder,
+      onSuccess: (_, { orderId }) => {
+        updateOrderStatusInCache(orderId, 'canceled')
+      },
+    })
+
+  const { mutateAsync: approveOrderFn, isPending: isApprovingOrder } =
+    useMutation({
+      mutationFn: ApproveOrder,
+      onSuccess: (_, { orderId }) => {
+        updateOrderStatusInCache(orderId, 'processing')
+      },
+    })
+
+  const { mutateAsync: dispatchOrderFn, isPending: isDispatchingOrder } =
+    useMutation({
+      mutationFn: DispatchOrder,
+      onSuccess: (_, { orderId }) => {
+        updateOrderStatusInCache(orderId, 'delivering')
+      },
+    })
+
+  const { mutateAsync: deliverOrderFn, isPending: isDeliveringOrder } =
+    useMutation({
+      mutationFn: DeliverOrder,
+      onSuccess: (_, { orderId }) => {
+        updateOrderStatusInCache(orderId, 'delivered')
+      },
+    })
+
+  const actionButtons = {
+    pending: {
+      label: 'Aprovar',
+      actionFn: approveOrderFn,
+      isDisabled: isApprovingOrder,
     },
-  })
+    processing: {
+      status: 'processing',
+      label: 'Em entrega',
+      actionFn: dispatchOrderFn,
+      isDisabled: isDispatchingOrder,
+    },
+    delivering: {
+      status: 'delivering',
+      label: 'Entregue',
+      actionFn: deliverOrderFn,
+      isDisabled: isDeliveringOrder,
+    },
+  }
 
   return (
     <TableRow>
@@ -84,14 +162,63 @@ export function OrderTableRow({ order }: OrderTableRowProps) {
         })}
       </TableCell>
       <TableCell>
-        <Button variant="outline" size="sm">
-          <ArrowRight className="mr-2 size-3" />
-          Aprovar
-        </Button>
+        {order.status in actionButtons && (
+          <ActionButton
+            actionFn={
+              actionButtons[order.status as keyof typeof actionButtons].actionFn
+            }
+            orderId={order.orderId}
+            isDisabled={
+              actionButtons[order.status as keyof typeof actionButtons]
+                .isDisabled
+            }
+            label={
+              actionButtons[order.status as keyof typeof actionButtons].label
+            }
+          />
+        )}
+        {/* {order.status === 'pending' && (
+          <Button
+            onClick={() => approveOrderFn({ orderId: order.orderId })}
+            disabled={isApprovingOrder}
+            variant="outline"
+            size="sm"
+          >
+            <ArrowRight className="mr-2 size-3" />
+            Aprovar
+          </Button>
+        )}
+
+        {order.status === 'processing' && (
+          <Button
+            onClick={() => dispatchOrderFn({ orderId: order.orderId })}
+            disabled={isDispatchingOrder}
+            variant="outline"
+            size="sm"
+          >
+            <ArrowRight className="mr-2 size-3" />
+            Em entrega
+          </Button>
+        )}
+
+        {order.status === 'delivering' && (
+          <Button
+            onClick={() => deliverOrderFn({ orderId: order.orderId })}
+            disabled={isDeliveringOrder}
+            variant="outline"
+            size="sm"
+          >
+            <ArrowRight className="mr-2 size-3" />
+            Entregue
+          </Button>
+        )} */}
       </TableCell>
       <TableCell>
         <Button
-          disabled={!['pending', 'processing'].includes(order.status)}
+          disabled={
+            !['pending', 'processing'].includes(order.status) ||
+            isCancelingOrder
+          }
           onClick={() => cancelOrderFn({ orderId: order.orderId })}
           variant="ghost"
           size="sm"
