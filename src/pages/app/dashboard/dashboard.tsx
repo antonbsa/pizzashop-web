@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async'
 
 import { DayOrdersAmountCard } from './card/day-orders-amount-card'
-import { MonthCancelledOrdersAmountCard } from './card/month-cancelled-orders-amount-card'
+import { MonthCanceledOrdersAmountCard } from './card/month-canceled-orders-amount-card'
 import { MonthOrdersAmountCard } from './card/month-orders-amount-card'
 import { MonthRevenueCard } from './card/month-revenue-card'
 import { PopularProductsChart } from './chart/popular-products-chart'
@@ -19,7 +19,7 @@ export function Dashboard() {
         <MonthRevenueCard />
         <MonthOrdersAmountCard />
         <DayOrdersAmountCard />
-        <MonthCancelledOrdersAmountCard />
+        <MonthCanceledOrdersAmountCard />
       </div>
 
       <div className="grid grid-cols-9 gap-4">
