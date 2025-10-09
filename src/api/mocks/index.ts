@@ -3,11 +3,13 @@ import { setupWorker } from 'msw/browser'
 import { env } from '@/env'
 
 import { getDailyRevenueInPeriodMock } from './get-daily-revenue-in-period.mock'
+import { getOrdersMock } from './get-day-orders.mock.mock'
 import { getDayOrdersAmountMock } from './get-day-orders-amount.mock.mock'
 import { getManagedRestaurantMock } from './get-managed-restaurant'
 import { getMonthCanceledOrdersAmountMock } from './get-month-canceled-orders-amount.mock'
 import { getMonthOrdersAmountMock } from './get-month-orders-amount.mock'
 import { getMonthRevenueMock } from './get-month-revenue.mock'
+import { getOrdersDetailsMock } from './get-order-details.mock'
 import { getPopularProductsMock } from './get-popular-products.mock'
 import { getProfileMock } from './get-profile.mock'
 import { registerRestaurantMock } from './register-restaurant.mock'
@@ -26,6 +28,8 @@ export const worker = setupWorker(
   getProfileMock,
   getManagedRestaurantMock,
   updateProfileMock,
+  getOrdersMock,
+  getOrdersDetailsMock,
 )
 
 export async function enableMSW() {
