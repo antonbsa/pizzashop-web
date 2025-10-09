@@ -177,41 +177,6 @@ export function OrderTableRow({ order }: OrderTableRowProps) {
             }
           />
         )}
-        {/* {order.status === 'pending' && (
-          <Button
-            onClick={() => approveOrderFn({ orderId: order.orderId })}
-            disabled={isApprovingOrder}
-            variant="outline"
-            size="sm"
-          >
-            <ArrowRight className="mr-2 size-3" />
-            Aprovar
-          </Button>
-        )}
-
-        {order.status === 'processing' && (
-          <Button
-            onClick={() => dispatchOrderFn({ orderId: order.orderId })}
-            disabled={isDispatchingOrder}
-            variant="outline"
-            size="sm"
-          >
-            <ArrowRight className="mr-2 size-3" />
-            Em entrega
-          </Button>
-        )}
-
-        {order.status === 'delivering' && (
-          <Button
-            onClick={() => deliverOrderFn({ orderId: order.orderId })}
-            disabled={isDeliveringOrder}
-            variant="outline"
-            size="sm"
-          >
-            <ArrowRight className="mr-2 size-3" />
-            Entregue
-          </Button>
-        )} */}
       </TableCell>
       <TableCell>
         <Button
