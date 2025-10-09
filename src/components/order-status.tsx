@@ -12,14 +12,14 @@ interface OrderStatusProps {
 const orderStatusMap: Record<OrderStatus, { label: string; color: string }> = {
   pending: {
     label: 'Pendente',
-    color: 'bg-slate-500',
+    color: 'bg-slate-400',
   },
   canceled: {
     label: 'Cancelado',
     color: 'bg-rose-500',
   },
   processing: {
-    label: 'Em processamento',
+    label: 'Em preparo',
     color: 'bg-amber-500',
   },
   delivering: {
@@ -36,6 +36,7 @@ export function OrderStatus({ status }: OrderStatusProps) {
   return (
     <div className="flex items-center gap-2">
       <span
+        data-testid="status-badge"
         className={`size-2 rounded-full ${orderStatusMap[status].color}`}
       ></span>
       <span className="text-muted-foreground font-medium">
