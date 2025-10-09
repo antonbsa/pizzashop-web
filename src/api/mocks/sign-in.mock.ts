@@ -7,15 +7,15 @@ export const signInMock = http.post<never, SignInBody>(
   async ({ request }) => {
     const { email } = await request.json()
 
-    if (email === 'john.doe@example.com') {
-      return new HttpResponse(null, {
-        status: 200,
-        headers: {
-          'Set-Cookie': 'auth=sample-jwt; Path=/; HttpOnly',
-        },
-      })
+    if (email !== 'john.doe@example.com') {
+      return new HttpResponse(null, { status: 401 })
     }
 
-    return new HttpResponse(null, { status: 401 })
+    return new HttpResponse(null, {
+      status: 200,
+      headers: {
+        'Set-Cookie': 'auth=sample-jwt; Path=/; HttpOnly',
+      },
+    })
   },
 )
