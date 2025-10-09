@@ -23,13 +23,13 @@ test('update profile successfully', async ({ page }) => {
   await page.waitForLoadState('networkidle')
 
   const toast = page.getByText('Perfil atualizado com sucesso')
-  expect(toast).toBeVisible()
+  await expect(toast).toBeVisible()
 
   const closeButton = page.getByRole('button', { name: 'Close' })
   await closeButton.click()
   await expect(closeButton).not.toBeVisible()
 
-  expect(
+  await expect(
     page.getByRole('button', {
       name: 'Pizza Shop Updated',
     }),
@@ -59,7 +59,7 @@ test('update profile with error', async ({ page }) => {
   await page.waitForLoadState('networkidle')
 
   const toast = page.getByText('Falha ao atualizar o perfil, tente novamente')
-  expect(toast).toBeVisible()
+  await expect(toast).toBeVisible()
 
   await expect(page.getByRole('textbox', { name: 'Nome' })).toHaveValue(
     'Pizza Shop',
@@ -69,7 +69,7 @@ test('update profile with error', async ({ page }) => {
   await closeButton.click()
   await expect(closeButton).not.toBeVisible()
 
-  expect(
+  await expect(
     page.getByRole('button', {
       name: 'Pizza Shop',
     }),
